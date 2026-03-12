@@ -1,0 +1,340 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}{% trans 'Products' %}{% endblock %}
+
+{% block id %}id="product-sidebar-left"{% endblock %}
+{% block class %}class="product-grid-sidebar-left"{% endblock %}
+
+{% block content %}
+    <div class="main-content">
+        <div id="wrapper-site">
+            <div id="content-wrapper" class="full-width">
+                <div id="main">
+                    <div class="page-home">
+
+                        <!-- breadcrumb -->
+                        <nav class="breadcrumb-bg">
+                            <div class="container no-index">
+                                <div class="breadcrumb">
+                                    <ol>
+                                        <li>
+                                            <a href="#">
+                                                <span>{% trans 'Home' %}</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#">
+                                                <span>{% trans 'Products' %}</span>
+                                            </a>
+                                        </li>
+                                    </ol>
+                                </div>
+                            </div>
+                        </nav>
+
+                        <div class="container">
+                            <div class="content">
+                                <div class="row">
+                                    <div class="sidebar-3 sidebar-collection col-lg-3 col-md-4 col-sm-4">
+
+                                        <!-- category filter -->
+                                        <div class="sidebar-block">
+                                            <div class="title-block">{% trans 'Categories' %}</div>
+                                            <div class="block-content">
+
+                                                <!-- Show All -->
+                                                <div class="cateTitle">
+                                                    <a class="cateItem {% if not selected_category %}active{% endif %}"
+                                                       href="{% url 'products:list' %}">
+                                                        {% trans 'All' %}
+                                                    </a>
+                                                </div>
+
+                                                {% for category in categories %}
+                                                    <div class="cateTitle hasSubCategory open level1">
+                                                        <span class="arrow collapsed collapse-icons"
+                                                              data-toggle="collapse"
+                                                              data-target="#cat-{{ category.id }}"
+                                                              aria-expanded="false"
+                                                              role="status">
+                                                            <i class="zmdi zmdi-minus"></i>
+                                                            <i class="zmdi zmdi-plus"></i>
+                                                        </span>
+                                                        <a class="cateItem {% if selected_category == category.id|stringformat:'s' %}active{% endif %}"
+                                                           href="?category={{ category.id }}">
+                                                            {{ category.name }}
+                                                        </a>
+                                                        <div class="subCategory collapse" id="cat-{{ category.id }}"
+                                                             aria-expanded="true" role="status">
+                                                            {% for sub_cat in category.children.all %}
+                                                                <div class="cateTitle">
+                                                                    <a class="cateItem {% if selected_category == sub_cat.id|stringformat:'s' %}active{% endif %}"
+                                                                       href="?category={{ sub_cat.id }}">
+                                                                        {{ sub_cat.name }}
+                                                                    </a>
+                                                                </div>
+                                                            {% endfor %}
+                                                        </div>
+                                                    </div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+
+                                        <!-- manufacture filter -->
+                                        <div class="new-item-content">
+                                            <h3 class="title-product">{% trans 'Manufacture' %}</h3>
+                                            <ul class="scroll-product">
+                                                {% for manufacture in manufactures %}
+                                                    <li>
+                                                        <a href="?manufacture={{ manufacture.id }}"
+                                                           style="display:flex; align-items:center; gap:8px;">
+                                                            <label class="check">
+                                                                <input type="checkbox"
+                                                                       {% if selected_manufacture == manufacture.id|stringformat:'s' %}checked{% endif %}
+                                                                       onclick="window.location='?manufacture={{ manufacture.id }}'">
+                                                                <span class="checkmark"></span>
+                                                            </label>
+                                                            <b>{{ manufacture.name }}</b>
+                                                            <span class="quantity">({{ manufacture.products.count }})</span>
+                                                        </a>
+                                                    </li>
+                                                {% endfor %}
+                                                <!-- Clear filter -->
+                                                {% if selected_manufacture %}
+                                                    <li>
+                                                        <a href="{% url 'products:list' %}">❌ {% trans 'Clear filter' %}</a>
+                                                    </li>
+                                                {% endif %}
+                                            </ul>
+                                        </div>
+
+                                        <!-- tags filter -->
+                                        <div class="sidebar-block product-tags">
+                                            <div class="title-block">{% trans 'Product Tags' %}</div>
+                                            <div class="block-content">
+                                                <ul class="listSidebarBlog list-unstyled">
+                                                    <li>
+                                                        <a href="{% url 'products:list' %}"
+                                                           class="{% if not selected_tag %}active{% endif %}">
+                                                            {% trans 'All Tags' %}
+                                                        </a>
+                                                    </li>
+                                                    {% for tag in tags %}
+                                                        <li>
+                                                            <a href="?tag={{ tag.id }}"
+                                                               class="{% if selected_tag == tag.id|stringformat:'s' %}active{% endif %}">
+                                                                {{ tag.name }}
+                                                            </a>
+                                                        </li>
+                                                    {% endfor %}
+                                                </ul>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                    <!-- main product list -->
+                                    <div class="col-sm-8 col-lg-9 col-md-8 product-container">
+                                        <h1>{% trans 'Products' %}</h1>
+
+                                        <div class="js-product-list-top firt nav-top">
+                                            <div class="d-flex justify-content-around row">
+                                                <div class="col col-xs-12">
+                                                    <ul class="nav nav-tabs">
+                                                        <li>
+                                                            <a href="#grid" data-toggle="tab"
+                                                               class="active show fa fa-th-large"></a>
+                                                        </li>
+                                                        <li>
+                                                            <a href="#list" data-toggle="tab"
+                                                               class="fa fa-list-ul"></a>
+                                                        </li>
+                                                    </ul>
+                                                    <div class="hidden-sm-down total-products">
+                                                        <p>{% trans 'There are' %} {{ products.count }} {% trans 'products' %}.</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="tab-content product-items">
+
+                                            <!-- grid view -->
+                                            <div id="grid" class="related tab-pane fade in active show">
+                                                <div class="row">
+                                                    {% for product in products %}
+                                                        <div class="item text-center col-md-4">
+                                                            <div class="product-miniature js-product-miniature item-one first-item">
+                                                                <div class="thumbnail-container border">
+                                                                    <a href="{% url 'products:detail' pk=product.id %}">
+                                                                        {% for image in product.images.all %}
+                                                                            <img class="img-fluid {% if forloop.first %}image-cover{% else %}image-secondary{% endif %}"
+                                                                                 src="{{ image.image.url }}"
+                                                                                 alt="{{ product.name }}">
+                                                                        {% endfor %}
+                                                                    </a>
+                                                                </div>
+                                                                <div class="product-description">
+                                                                    <div class="product-groups">
+                                                                        <div class="product-title">
+                                                                            <a href="{% url 'products:detail' pk=product.id %}">
+                                                                                {{ product.name }}
+                                                                            </a>
+                                                                        </div>
+                                                                        <div class="product-group-price">
+                                                                            <div class="product-price-and-shipping">
+                                                                                {% if product.has_discount %}
+                                                                                    <span class="price"
+                                                                                          style="text-decoration: line-through;">
+                                                                                        ${{ product.price_usd }}
+                                                                                    </span>
+                                                                                    <span class="price">
+                                                                                        ${{ product.discount_price_usd }}
+                                                                                    </span>
+                                                                                {% else %}
+                                                                                    <span class="price">
+                                                                                        ${{ product.price_usd }}
+                                                                                    </span>
+                                                                                {% endif %}
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="product-buttons d-flex justify-content-center">
+                                                                        <a class="addToWishlist" href="#">
+                                                                            <i class="fa fa-heart" aria-hidden="true"></i>
+                                                                        </a>
+                                                                        <a href="{% url 'products:detail' pk=product.id %}"
+                                                                           class="quick-view hidden-sm-down">
+                                                                            <i class="fa fa-eye" aria-hidden="true"></i>
+                                                                        </a>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    {% empty %}
+                                                        <p>{% trans 'No products found' %}</p>
+                                                    {% endfor %}
+                                                </div>
+                                            </div>
+
+                                            <!-- list view -->
+                                            <div id="list" class="related tab-pane fade">
+                                                <div class="row">
+                                                    {% for product in products %}
+                                                        <div class="item col-md-12">
+                                                            <div class="product-miniature item-one first-item">
+                                                                <div class="row">
+                                                                    <div class="col-md-4">
+                                                                        <div class="thumbnail-container border">
+                                                                            <a href="{% url 'products:detail' pk=product.id %}">
+                                                                                {% for image in product.images.all %}
+                                                                                    <img class="img-fluid {% if forloop.first %}image-cover{% else %}image-secondary{% endif %}"
+                                                                                         src="{{ image.image.url }}"
+                                                                                         alt="{{ product.name }}">
+                                                                                {% endfor %}
+                                                                            </a>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-8">
+                                                                        <div class="product-description">
+                                                                            <div class="product-groups">
+                                                                                <div class="product-title">
+                                                                                    <a href="{% url 'products:detail' pk=product.id %}">
+                                                                                        {{ product.name }}
+                                                                                    </a>
+                                                                                    {% if product.status == "AVAILABLE" %}
+                                                                                        <span class="info-stock">
+                                                                                            <i class="fa fa-check-square-o"></i>
+                                                                                            {% trans 'In Stock' %}
+                                                                                        </span>
+                                                                                    {% else %}
+                                                                                        <span class="info-stock">
+                                                                                            <i class="fa fa-times-circle"></i>
+                                                                                            {% trans 'Not In Stock' %}
+                                                                                        </span>
+                                                                                    {% endif %}
+                                                                                </div>
+                                                                                <div class="product-group-price">
+                                                                                    <div class="product-price-and-shipping">
+                                                                                        {% if product.has_discount %}
+                                                                                            <span class="price"
+                                                                                                  style="text-decoration: line-through;">
+                                                                                                ${{ product.price_usd }}
+                                                                                            </span>
+                                                                                            <span class="price">
+                                                                                                ${{ product.discount_price_usd }}
+                                                                                            </span>
+                                                                                        {% else %}
+                                                                                            <span class="price">
+                                                                                                ${{ product.price_usd }}
+                                                                                            </span>
+                                                                                        {% endif %}
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="discription">
+                                                                                    {{ product.short_description|truncatechars:100 }}
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="product-buttons d-flex">
+                                                                                <a class="addToWishlist" href="#">
+                                                                                    <i class="fa fa-heart"></i>
+                                                                                </a>
+                                                                                <a href="{% url 'products:detail' pk=product.id %}"
+                                                                                   class="quick-view hidden-sm-down">
+                                                                                    <i class="fa fa-eye"></i>
+                                                                                </a>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    {% empty %}
+                                                        <p>{% trans 'No products found' %}</p>
+                                                    {% endfor %}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- pagination -->
+                                        <div class="pagination">
+                                            <div class="js-product-list-top">
+                                                <div class="d-flex justify-content-around row">
+                                                    <div class="showing col col-xs-12">
+                                                        <span>{% trans 'Showing' %} {{ products.count }} {% trans 'item(s)' %}</span>
+                                                    </div>
+                                                    <div class="page-list col col-xs-12">
+                                                        <ul>
+                                                            <li>
+                                                                <a rel="prev" href="#"
+                                                                   class="previous disabled js-search-link">
+                                                                    {% trans 'Previous' %}
+                                                                </a>
+                                                            </li>
+                                                            <li class="current active">
+                                                                <a rel="nofollow" href="#" class="js-search-link">1</a>
+                                                            </li>
+                                                            <li>
+                                                                <a rel="next" href="#"
+                                                                   class="next js-search-link">
+                                                                    {% trans 'Next' %}
+                                                                </a>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
